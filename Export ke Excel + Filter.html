@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Export ke Excel dengan Filter</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+        }
+        h2 {
+            color: #333;
+        }
+        input[type="text"] {
+            padding: 8px 12px;
+            width: 250px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f1f1f1;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        @media (max-width: 600px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            td {
+                padding: 10px;
+                text-align: right;
+                position: relative;
+            }
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                text-align: left;
+                font-weight: bold;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Data Produk</h2>
+    <input type="text" id="filterInput" placeholder="Cari Nama..." onkeyup="filterTable()">
+    <button onclick="exportToExcel('tabelData', 'Data_Filtered')">Export ke Excel</button>
+
+    <br><br>
+
+    <table id="tabelData">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Produk</th>
+                <th>Kategori</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td data-label="Nama">Angga</td><td data-label="Produk">Kulkas 2 pintu</td><td data-label="Kategori">Elektronik</td></tr>
+            <tr><td data-label="Nama">Budi</td><td data-label="Produk">kulkas 2 pintu</td><td data-label="Kategori">Elektronik</td></tr>
+            <tr><td data-label="Nama">Citra</td><td data-label="Produk">kulkas 2 pintu</td><td data-label="Kategori">Elektronik</td></tr>
+            <tr><td data-label="Nama">Dina</td><td data-label="Produk">Kulkas 2 pintu</td><td data-label="Kategori">Elektronik</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        function filterTable() {
+            var input = document.getElementById("filterInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("tabelData");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var td = tr[i].getElementsByTagName("td")[0];
+                if (td) {
+                    var txtValue = td.textContent || td.innerText;
+                    tr[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function exportToExcel(tableID, filename = '') {
+            var table = document.getElementById(tableID);
+            var rows = table.querySelectorAll("tr");
+            var csvContent = "";
+
+            rows.forEach(function(row) {
+                if (row.style.display !== "none") {
+                    var cols = row.querySelectorAll("th, td");
+                    var rowData = [];
+                    cols.forEach(function(col) {
+                        rowData.push('"' + col.innerText.replace(/"/g, '""') + '"');
+                    });
+                    csvContent += rowData.join(",") + "\n";
+                }
+            });
+
+            var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            var link = document.createElement("a");
+            link.setAttribute("href", URL.createObjectURL(blob));
+            link.setAttribute("download", filename + ".csv");
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+</html>
